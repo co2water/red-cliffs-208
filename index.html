@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赤壁之戰 208 ‧ 3D 戰史特別節目</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#e8c872; --gold2:#b8923f;
+  --cao:#3b7dd8; --wu:#d8453b; --shu:#3bb273;
+  --panel:rgba(10,14,22,.78); --panel-br:rgba(232,200,114,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;
+  font-family:'Noto Sans TC',-apple-system,'Microsoft JhengHei',sans-serif;color:#e8e4d8;
+  -webkit-user-select:none;user-select:none}
+#app{position:fixed;inset:0}
+canvas{display:block}
+.serif{font-family:'Noto Serif TC','Noto Sans TC',serif}
+
+/* ===== Title card ===== */
+#titleCard{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 35%, #2a1408 0%, #0a0604 60%, #000 100%);transition:opacity 1s}
+#titleCard.hide{opacity:0;pointer-events:none}
+#titleCard .kicker{letter-spacing:.6em;color:var(--gold);font-size:14px;margin-bottom:18px;text-indent:.6em}
+#titleCard h1{font-family:'Noto Serif TC',serif;font-weight:900;font-size:clamp(44px,9vw,96px);letter-spacing:.12em;
+  background:linear-gradient(180deg,#fdf3d0 0%, #e8c872 55%, #8a6420 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 60px rgba(232,200,114,.25)}
+#titleCard h2{font-size:clamp(14px,2.4vw,20px);color:#c9bfa6;margin-top:14px;letter-spacing:.35em;text-indent:.35em}
+#titleCard .year{margin-top:8px;color:#7a705c;font-size:13px;letter-spacing:.2em}
+#titleCard .btns{display:flex;gap:18px;margin-top:48px;flex-wrap:wrap;justify-content:center}
+#titleCard button{cursor:pointer;font-family:inherit;font-size:16px;letter-spacing:.15em;padding:14px 34px;border-radius:6px;
+  border:1px solid var(--gold2);background:linear-gradient(180deg,rgba(232,200,114,.18),rgba(232,200,114,.05));color:var(--gold);transition:.25s}
+#titleCard button:hover{background:linear-gradient(180deg,rgba(232,200,114,.4),rgba(232,200,114,.12));color:#fff3d0;transform:translateY(-2px)}
+#titleCard .hint{margin-top:34px;color:#5d5546;font-size:12px;line-height:1.9;text-align:center}
+.legendRow{display:flex;gap:26px;margin-top:30px}
+.legendRow .lg{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfc7b4}
+.lg i{width:26px;height:18px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;
+  font-style:normal;font-weight:700;color:#fff;font-size:12px;box-shadow:0 0 8px rgba(0,0,0,.6)}
+
+/* ===== Letterbox ===== */
+.bar{position:fixed;left:0;right:0;height:0;background:#000;z-index:30;transition:height .8s ease}
+#barT{top:0}#barB{bottom:0}
+body.cinema .bar{height:52px}
+
+/* ===== Top bar ===== */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:14px;padding:10px 16px;pointer-events:none}
+body.cinema #topbar{top:52px}
+#showTitle{font-family:'Noto Serif TC',serif;font-weight:900;font-size:19px;letter-spacing:.18em;color:var(--gold);
+  background:var(--panel);border:1px solid var(--panel-br);padding:7px 16px;border-radius:6px;backdrop-filter:blur(6px)}
+.chip{background:var(--panel);border:1px solid rgba(255,255,255,.14);padding:7px 13px;border-radius:6px;font-size:13px;backdrop-filter:blur(6px);white-space:nowrap}
+#dateChip{color:#ffe9b0;letter-spacing:.08em}
+#weatherChip{color:#bcd4e8}
+#liveBadge{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid rgba(216,69,59,.5);
+  padding:7px 14px;border-radius:6px;font-size:12px;letter-spacing:.2em;color:#ff9b94;backdrop-filter:blur(6px)}
+#liveBadge .dot{width:9px;height:9px;border-radius:50%;background:#ff3b30;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ===== Faction panels ===== */
+#factions{position:fixed;left:14px;top:74px;z-index:40;display:flex;flex-direction:column;gap:10px;width:248px}
+body.cinema #factions{top:120px}
+.fpanel{background:var(--panel);border:1px solid rgba(255,255,255,.13);border-left:4px solid #888;border-radius:8px;
+  padding:10px 12px;backdrop-filter:blur(6px);transition:box-shadow .4s}
+.fpanel.hot{box-shadow:0 0 18px -2px currentColor}
+.fpanel header{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.fflag{width:30px;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif TC',serif;font-weight:900;color:#fff;font-size:15px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 1px 4px rgba(0,0,0,.6)}
+.fname{font-weight:700;font-size:15px;letter-spacing:.06em}
+.fcmd{margin-left:auto;font-size:11px;color:#9b937f}
+.statrow{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:5px;color:#cfc7b4}
+.statrow .k{width:34px;color:#8d8571}
+.statrow .v{width:64px;text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+.meter{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;transition:width 1.1s cubic-bezier(.3,.8,.3,1)}
+.ftags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;min-height:20px}
+.ftags span{font-size:10.5px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e6dcc0}
+.fnote{font-size:10px;color:#6e6754;margin-top:4px;text-align:right}
+
+/* ===== Narration / bottom ===== */
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 16px 14px;pointer-events:none}
+body.cinema #bottom{bottom:52px}
+#narrBox{pointer-events:auto;max-width:880px;width:100%;background:var(--panel);border:1px solid var(--panel-br);
+  border-radius:10px;padding:12px 18px 10px;backdrop-filter:blur(8px)}
+#narrHead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#evTitle{font-family:'Noto Serif TC',serif;font-weight:900;font-size:19px;color:#ffe9b0;letter-spacing:.1em}
+.tag{font-size:10.5px;padding:2px 9px;border-radius:10px;letter-spacing:.1em}
+.tag.hist{background:rgba(232,200,114,.15);border:1px solid var(--gold2);color:var(--gold)}
+.tag.fic{background:rgba(170,120,255,.13);border:1px solid #8a6cc8;color:#c9b3ff}
+#evIdx{margin-left:auto;font-size:11px;color:#8d8571;letter-spacing:.15em}
+#narrText{font-size:14.5px;line-height:1.75;color:#efe9da;min-height:52px}
+#narrText .caret{display:inline-block;width:8px;background:var(--gold);animation:blink 1s infinite;margin-left:2px}
+#evProg{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:9px;overflow:hidden}
+#evProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+
+#timeline{pointer-events:auto;display:flex;align-items:center;gap:0;max-width:880px;width:100%;padding:4px 2px}
+.tldot{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative;padding:6px 0}
+.tldot .ln{position:absolute;top:13px;left:0;right:0;height:2px;background:rgba(255,255,255,.18)}
+.tldot:first-child .ln{left:50%}.tldot:last-child .ln{right:50%}
+.tldot .nd{width:11px;height:11px;border-radius:50%;background:#3a3a3a;border:2px solid #6e664f;z-index:1;transition:.3s}
+.tldot.done .nd{background:var(--gold2);border-color:var(--gold2)}
+.tldot.act .nd{background:var(--gold);border-color:#fff3d0;transform:scale(1.5);box-shadow:0 0 12px var(--gold)}
+.tldot .tt{position:absolute;bottom:26px;background:#000c;border:1px solid var(--panel-br);color:#ffe9b0;font-size:11px;
+  padding:3px 9px;border-radius:5px;white-space:nowrap;opacity:0;transform:translateY(4px);transition:.2s;pointer-events:none}
+.tldot:hover .tt{opacity:1;transform:translateY(0)}
+
+#controls{pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+#controls button{cursor:pointer;font-family:inherit;background:var(--panel);border:1px solid rgba(255,255,255,.18);color:#e8e4d8;
+  border-radius:6px;padding:7px 13px;font-size:13px;backdrop-filter:blur(6px);transition:.2s;letter-spacing:.05em}
+#controls button:hover{border-color:var(--gold);color:var(--gold)}
+#controls button.on{background:rgba(232,200,114,.18);border-color:var(--gold);color:var(--gold)}
+
+/* ===== Event log ===== */
+#evlog{position:fixed;right:14px;top:74px;z-index:40;width:215px;max-height:54vh;overflow:auto;background:var(--panel);
+  border:1px solid rgba(255,255,255,.13);border-radius:8px;backdrop-filter:blur(6px);padding:8px;scrollbar-width:thin}
+body.cinema #evlog{top:120px}
+#evlog h3{font-size:12px;letter-spacing:.25em;color:#8d8571;padding:2px 6px 8px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px}
+.lgitem{font-size:12px;padding:6px 8px;border-radius:5px;cursor:pointer;color:#a89f8a;line-height:1.45;transition:.2s;border-left:2px solid transparent}
+.lgitem:hover{background:rgba(255,255,255,.06);color:#e8e4d8}
+.lgitem.act{background:rgba(232,200,114,.12);color:#ffe9b0;border-left-color:var(--gold)}
+.lgitem .d{font-size:10px;color:#6e6754;display:block}
+
+/* ===== Strategy banner ===== */
+#strat{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+#strat.show{animation:stratIn 3.4s ease forwards}
+#strat .inner{text-align:center}
+#strat .top{font-size:15px;letter-spacing:.8em;color:#ffd98a;text-indent:.8em;margin-bottom:10px}
+#strat .name{font-family:'Noto Serif TC',serif;font-weight:900;font-size:clamp(46px,8vw,84px);letter-spacing:.25em;text-indent:.25em;
+  background:linear-gradient(180deg,#fff7dd, #e8c872 60%, #9a7428);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(232,160,60,.7))}
+#strat .sub{margin-top:12px;font-size:14px;color:#d8cdb2;letter-spacing:.2em}
+#strat .flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,225,150,.34),transparent 62%);z-index:-1}
+@keyframes stratIn{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.98)}}
+
+/* ===== Info card ===== */
+#infocard{position:fixed;z-index:55;min-width:190px;max-width:250px;background:rgba(8,12,20,.92);border:1px solid var(--gold2);
+  border-radius:8px;padding:11px 13px;font-size:12.5px;display:none;pointer-events:none;backdrop-filter:blur(8px)}
+#infocard h4{font-family:'Noto Serif TC',serif;font-size:15px;margin-bottom:5px;letter-spacing:.08em}
+#infocard .row{color:#bdb49d;margin-top:3px;line-height:1.55}
+#infocard .row b{color:#fff}
+
+/* ===== Compass & help ===== */
+#compass{position:fixed;right:22px;bottom:150px;z-index:40;width:62px;height:62px;border-radius:50%;background:var(--panel);
+  border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
+body.cinema #compass{bottom:196px}
+#needle{position:relative;width:100%;height:100%;transition:none}
+#needle .n{position:absolute;left:50%;top:6px;transform:translateX(-50%);color:#ff6b5e;font-size:11px;font-weight:700}
+#needle .arr{position:absolute;left:50%;top:50%;width:2px;height:20px;background:linear-gradient(180deg,#ff6b5e,transparent);transform-origin:top center;transform:translate(-50%,-100%)}
+#helpBtn{position:fixed;right:22px;bottom:108px;z-index:40}
+#helpPop{position:fixed;right:22px;bottom:230px;z-index:50;width:240px;background:rgba(8,12,20,.94);border:1px solid var(--panel-br);
+  border-radius:8px;padding:13px 15px;font-size:12px;line-height:2;color:#cfc7b4;display:none}
+#helpPop b{color:var(--gold)}
+
+@media (max-width:900px){
+  #factions{width:172px;transform:scale(.86);transform-origin:top left}
+  #evlog{display:none}
+  #showTitle{font-size:14px}
+  #compass,#helpBtn{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="barT" class="bar"></div><div id="barB" class="bar"></div>
+
+<div id="titleCard">
+  <div class="kicker">三 國 戰 史 ‧ 特 別 節 目</div>
+  <h1 class="serif">赤壁之戰</h1>
+  <h2>火燒連營 ‧ 天下三分</h2>
+  <div class="year">東漢 建安十三年 ‧ 西元 208 年 ‧ 長江赤壁</div>
+  <div class="legendRow">
+    <div class="lg"><i style="background:var(--cao)">曹</i>曹操軍</div>
+    <div class="lg"><i style="background:var(--wu)">孫</i>孫權軍</div>
+    <div class="lg"><i style="background:var(--shu)">劉</i>劉備軍</div>
+  </div>
+  <div class="btns">
+    <button id="btnAuto">▶&nbsp; 自動播放（節目模式）</button>
+    <button id="btnFree">🎮&nbsp; 自由探索（互動模式）</button>
+  </div>
+  <div class="hint">滑鼠左鍵拖曳＝旋轉視角｜滾輪＝縮放｜右鍵拖曳＝平移｜點擊軍隊・船艦＝查看情報<br>兵力數字為史料約值與示意，標註【演義】者為小說橋段</div>
+</div>
+
+<div id="topbar">
+  <div id="showTitle">赤壁之戰 ‧ 208</div>
+  <div class="chip" id="dateChip">建安十三年</div>
+  <div class="chip" id="weatherChip">☀ 晴</div>
+  <div id="liveBadge"><span class="dot"></span>戰況直播 3D 重建</div>
+</div>
+
+<div id="factions"></div>
+
+<div id="evlog"><h3>戰 役 紀 事</h3><div id="evlogList"></div></div>
+
+<div id="bottom">
+  <div id="narrBox">
+    <div id="narrHead">
+      <span id="evTitle">－</span><span class="tag hist" id="evTag">史實</span>
+      <span id="evIdx">01 / 14</span>
+    </div>
+    <div id="narrText"></div>
+    <div id="evProg"><i></i></div>
+  </div>
+  <div id="timeline"></div>
+  <div id="controls">
+    <button id="cPrev">⏮ 上一幕</button>
+    <button id="cPlay">⏸ 暫停</button>
+    <button id="cNext">下一幕 ⏭</button>
+    <button id="cSpeed">速度 1×</button>
+    <button id="cCam" class="on">🎥 自動運鏡</button>
+    <button id="cRestart">↻ 重新播放</button>
+  </div>
+</div>
+
+<div id="strat"><div class="flash"></div><div class="inner">
+  <div class="top">計 策 發 動</div>
+  <div class="name" id="stratName">連環計</div>
+  <div class="sub" id="stratSub"></div>
+</div></div>
+
+<div id="infocard"></div>
+<div id="compass"><div id="needle"><span class="n">北</span><span class="arr"></span></div></div>
+<button id="helpBtn" class="chip" style="cursor:pointer;border:1px solid rgba(255,255,255,.18);background:var(--panel)">❔ 操作</button>
+<div id="helpPop"><b>操作說明</b><br>左鍵拖曳：旋轉視角<br>滾輪／雙指：縮放<br>右鍵拖曳：平移地圖<br>點擊單位：查看情報<br>時間軸圓點：跳轉事件<br><b>🎥 自動運鏡</b>＝節目鏡頭<br>拖曳畫面即切換自由視角</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============================================================
+   赤壁之戰 3D 戰史特別節目 — single-file Three.js production
+   ============================================================ */
+'use strict';
+const COL = { cao:0x3b7dd8, wu:0xd8453b, shu:0x3bb273, gold:0xe8c872 };
+const COLCSS = { cao:'#3b7dd8', wu:'#d8453b', shu:'#3bb273' };
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+
+/* ---------- renderer / scene ---------- */
+const app=document.getElementById('app');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+app.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fc3dc);
+scene.fog=new THREE.FogExp2(0x9fc3dc,0.0011);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,1,3000);
+camera.position.set(0,300,330);
+
+const sun=new THREE.DirectionalLight(0xffffff,0.95); sun.position.set(-120,220,80); scene.add(sun);
+const amb=new THREE.AmbientLight(0xbfd0e0,0.55); scene.add(amb);
+const fireLight=new THREE.PointLight(0xff5a18,0,260,1.6); fireLight.position.set(-45,26,-22); scene.add(fireLight);
+
+/* ---------- terrain ---------- */
+const RIVER_HALF=46;
+const riverC=x=>18*Math.sin(x*0.008);
+function terrainH(x,z){
+  const rc=riverC(x), d=Math.abs(z-rc);
+  let h;
+  if(d<RIVER_HALF){ h=-6+(d/RIVER_HALF)*5.4; }
+  else{
+    h=(d-RIVER_HALF)*0.16+0.9;
+    const nr=clamp((d-RIVER_HALF)/26,0,1); // 岸邊雜訊漸進，避免低於水面
+    h+=(Math.sin(x*0.05+z*0.031)+Math.sin(x*0.013+5)+Math.sin(z*0.043+1.7))*2.0*nr;
+    h+=Math.max(0,d-118)*0.32;
+  }
+  // 赤壁紅崖（南岸）
+  if(z>rc){
+    const cx=clamp(1-Math.abs(x+18)/55,0,1);
+    const cz=clamp(1-Math.abs(d-RIVER_HALF-13)/26,0,1);
+    h+=smooth(cx)*smooth(cz)*15;
+  }
+  // 烏林緩坡（北岸略平）
+  if(z<rc && d>RIVER_HALF && d<RIVER_HALF+40 && x>-90 && x<10) h*=0.55;
+  if(d>=RIVER_HALF) h=Math.max(h,1.3); // 岸地永遠高於水面
+  return h;
+}
+(function buildTerrain(){
+  const W=620,D=420,SX=150,SZ=104;
+  const g=new THREE.PlaneGeometry(W,D,SX,SZ);
+  g.rotateX(-Math.PI/2);
+  const pos=g.attributes.position, colors=new Float32Array(pos.count*3);
+  const cGrass=new THREE.Color(0x5e7d4a), cDark=new THREE.Color(0x3d5436),
+        cSand=new THREE.Color(0x9d8a64), cCliff=new THREE.Color(0x8e3f2c),
+        cMt=new THREE.Color(0x6f7468), cBed=new THREE.Color(0x274b56);
+  const tmp=new THREE.Color();
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), z=pos.getZ(i);
+    const h=terrainH(x,z); pos.setY(i,h);
+    const rc=riverC(x), d=Math.abs(z-rc);
+    if(d<RIVER_HALF) tmp.copy(cBed);
+    else if(d<RIVER_HALF+5) tmp.copy(cSand);
+    else{
+      tmp.copy(cGrass).lerp(cDark,clamp((Math.sin(x*0.07)+Math.sin(z*0.09))*0.25+0.4,0,1));
+      if(h>9) tmp.lerp(cMt,clamp((h-9)/14,0,1));
+      if(z>rc){ // 紅崖染色
+        const cx=clamp(1-Math.abs(x+18)/55,0,1), cz=clamp(1-Math.abs(d-RIVER_HALF-13)/26,0,1);
+        tmp.lerp(cCliff,smooth(cx)*smooth(cz)*0.95);
+      }
+    }
+    colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b;
+  }
+  g.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true})));
+})();
+
+/* ---------- water ---------- */
+let waterMat, waterGeo, waterBase;
+(function buildWater(){
+  waterGeo=new THREE.PlaneGeometry(620,150,90,22);
+  waterGeo.rotateX(-Math.PI/2);
+  const p=waterGeo.attributes.position;
+  for(let i=0;i<p.count;i++){ p.setZ(i,p.getZ(i)+riverC(p.getX(i))); }
+  waterBase=p.array.slice();
+  waterMat=new THREE.MeshPhongMaterial({color:0x2e6b8a,transparent:true,opacity:0.88,shininess:90,specular:0x99ccdd});
+  const m=new THREE.Mesh(waterGeo,waterMat); m.position.y=0; scene.add(m);
+})();
+
+/* ---------- canvas sprite helpers ---------- */
+function canvasTexture(draw,w,h){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t;
+}
+function textSprite(text,opt={}){
+  const fs=opt.fs||46, pad=opt.pad||16, font=`${opt.weight||700} ${fs}px 'Noto Serif TC','Microsoft JhengHei',serif`;
+  const mc=document.createElement('canvas').getContext('2d'); mc.font=font;
+  const tw=mc.measureText(text).width;
+  const w=Math.ceil(tw+pad*2), h=Math.ceil(fs*1.5+pad);
+  const tex=canvasTexture((ctx)=>{
+    if(opt.bg!==null){
+      ctx.fillStyle=opt.bg||'rgba(6,10,16,.72)';
+      ctx.strokeStyle=opt.border||'rgba(232,200,114,.7)'; ctx.lineWidth=3;
+      const r=10; ctx.beginPath();
+      ctx.moveTo(r,0);ctx.lineTo(w-r,0);ctx.quadraticCurveTo(w,0,w,r);ctx.lineTo(w,h-r);ctx.quadraticCurveTo(w,h,w-r,h);
+      ctx.lineTo(r,h);ctx.quadraticCurveTo(0,h,0,h-r);ctx.lineTo(0,r);ctx.quadraticCurveTo(0,0,r,0);ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.font=font; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=opt.color||'#ffe9b0';
+    ctx.fillText(text,w/2,h/2+2);
+  },w,h);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:opt.depthTest!==false,transparent:true}));
+  const sc=opt.scale||0.12;
+  sp.scale.set(w*sc,h*sc,1);
+  return sp;
+}
+
+/* ---------- flags ---------- */
+const flagMeshes=[];
+function makeFlag(char,colorCss,opt={}){
+  const g=new THREE.Group();
+  const H=opt.h||11, FW=opt.fw||6.4, FH=opt.fh||4.4;
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.18,H,6),new THREE.MeshLambertMaterial({color:0x4a3826}));
+  pole.position.y=H/2; g.add(pole);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,8),new THREE.MeshLambertMaterial({color:0xe8c872}));
+  tip.position.y=H+0.3; g.add(tip);
+  const tex=canvasTexture((ctx,w,h)=>{
+    ctx.fillStyle=colorCss; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=14; ctx.strokeRect(7,7,w-14,h-14);
+    ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=5; ctx.strokeRect(16,16,w-32,h-32);
+    ctx.font=`900 ${h*0.62}px 'Noto Serif TC','Microsoft JhengHei',serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#fff'; ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=10;
+    ctx.fillText(char,w/2,h/2+h*0.04);
+  },256,192);
+  const fg=new THREE.PlaneGeometry(FW,FH,10,4);
+  const flag=new THREE.Mesh(fg,new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide}));
+  flag.position.set(FW/2+0.15,H-FH/2-0.2,0);
+  flag.userData.base=fg.attributes.position.array.slice();
+  flag.userData.phase=Math.random()*Math.PI*2;
+  flag.userData.fw=FW;
+  flagMeshes.push(flag);
+  g.add(flag);
+  return g;
+}
+function waveFlags(t){
+  for(const f of flagMeshes){
+    if(!f.parent || !f.visible) continue;
+    const p=f.geometry.attributes.position, b=f.userData.base, fw=f.userData.fw;
+    for(let i=0;i<p.count;i++){
+      const x=b[i*3]; const k=(x+fw/2)/fw;
+      p.array[i*3+2]=Math.sin(x*1.6+t*5+f.userData.phase)*0.36*k;
+    }
+    p.needsUpdate=true;
+  }
+}
+
+/* ---------- ships ---------- */
+function makeShip(faction,opt={}){
+  const s=opt.scale||1;
+  const g=new THREE.Group();
+  const wood=new THREE.MeshLambertMaterial({color:opt.hull||0x6b4a2f});
+  const hull=new THREE.Mesh(new THREE.BoxGeometry(9*s,1.8*s,3.2*s),wood); hull.position.y=0.7*s; g.add(hull);
+  const bow=new THREE.Mesh(new THREE.BoxGeometry(2.6*s,1.3*s,2.2*s),wood); bow.position.set(5.2*s,1.1*s,0); bow.rotation.z=-0.32; g.add(bow);
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(3.4*s,1.7*s,2.3*s),new THREE.MeshLambertMaterial({color:0x57606a})); cab.position.set(-1.6*s,2.3*s,0); g.add(cab);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.16*s,0.2*s,7.6*s,6),new THREE.MeshLambertMaterial({color:0x4a3826})); mast.position.set(1.4*s,4.6*s,0); g.add(mast);
+  const sailCol=faction==='cao'?0xa9c4e8:faction==='wu'?0xe8a9a4:0xa9e8c2;
+  const sail=new THREE.Mesh(new THREE.PlaneGeometry(4.6*s,4.8*s),new THREE.MeshLambertMaterial({color:sailCol,side:THREE.DoubleSide}));
+  sail.position.set(1.4*s,4.9*s,0); sail.rotation.y=Math.PI/2; g.add(sail);
+  const pen=new THREE.Mesh(new THREE.PlaneGeometry(2*s,1.2*s),new THREE.MeshBasicMaterial({color:COL[faction],side:THREE.DoubleSide}));
+  pen.position.set(1.4*s,8.7*s,0); g.add(pen);
+  g.userData={faction,sail,pen,sailCol,burning:false,fireAcc:0,sink:false,
+    target:new THREE.Vector3(),try:0,baseY:0,speed:1.1};
+  return g;
+}
+class Fleet{
+  constructor(n,faction,opt={}){
+    this.faction=faction; this.ships=[]; this.group=new THREE.Group(); scene.add(this.group);
+    for(let i=0;i<n;i++){
+      const sh=makeShip(faction,opt);
+      sh.userData.sinkRoll=Math.random();
+      this.group.add(sh); this.ships.push(sh);
+    }
+    this.chains=null; this.cols=1;
+  }
+  setFormation(cx,cz,cols,dx,dz,heading,instant){
+    this.cols=cols;
+    const rows=Math.ceil(this.ships.length/cols);
+    this.ships.forEach((sh,i)=>{
+      const c=i%cols, r=Math.floor(i/cols);
+      const ox=(c-(cols-1)/2)*dx+rand(-1.2,1.2);
+      const oz=(r-(rows-1)/2)*dz+rand(-1.2,1.2);
+      // rotate offsets by heading
+      const rx=ox*Math.cos(heading)-oz*Math.sin(heading);
+      const rz=ox*Math.sin(heading)+oz*Math.cos(heading);
+      sh.userData.target.set(cx+rx,sh.userData.baseY,cz+rz);
+      sh.userData.try=-heading;
+      if(instant){ sh.position.copy(sh.userData.target); sh.rotation.y=sh.userData.try; }
+    });
+  }
+  eachVisible(fn){ this.ships.forEach(s=>{ if(s.visible) fn(s); }); }
+}
+
+/* ---------- army units ---------- */
+function makeArmy(faction,char,name,generals,opt={}){
+  const g=new THREE.Group();
+  const colorHex=COL[faction];
+  const rows=opt.rows||4, cols=opt.cols||6;
+  const mat=new THREE.MeshLambertMaterial({color:colorHex});
+  const matD=new THREE.MeshLambertMaterial({color:new THREE.Color(colorHex).multiplyScalar(0.62)});
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(1.0,1.9,1.0),(r+c)%2?mat:matD);
+    m.position.set((c-(cols-1)/2)*1.9+rand(-.2,.2),0.95,(r-(rows-1)/2)*1.9+rand(-.2,.2));
+    g.add(m);
+  }
+  const flag=makeFlag(char,COLCSS[faction],{h:12,fw:6.5,fh:4.6});
+  flag.position.set(0,0,-(rows/2)*1.9-1.2); g.add(flag);
+  const lbl=textSprite(name,{fs:40,color:'#fff',border:COLCSS[faction],scale:0.072});
+  lbl.position.y=15.5; g.add(lbl);
+  if(generals){
+    const gl=textSprite(generals,{fs:30,color:'#ffe9b0',bg:'rgba(6,10,16,.6)',border:'rgba(255,255,255,.25)',scale:0.06});
+    gl.position.y=13.2; g.add(gl);
+  }
+  g.userData={faction,target:new THREE.Vector3(),speed:0.9,info:opt.info||null,isArmy:true};
+  return g;
+}
+
+/* ---------- place labels ---------- */
+const PLACES=[
+  ['江陵',-195,-62],['烏林',-48,-52],['赤壁',-16,66,'#ffb09a'],['陸口',62,56],
+  ['樊口',150,50],['夏口',172,-44],['柴桑',218,58],['長坂坡',-150,-98],['華容道',-100,-118],
+];
+for(const [name,x,z,col] of PLACES){
+  const y=Math.max(terrainH(x,z),0);
+  const sp=textSprite(name,{fs:44,color:col||'#ffe9b0',scale:0.1});
+  sp.position.set(x,y+13,z); scene.add(sp);
+  const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,9,4),new THREE.MeshBasicMaterial({color:0xe8c872,transparent:true,opacity:0.5}));
+  pin.position.set(x,y+4.5,z); scene.add(pin);
+}
+// 長江 watermark on water
+(function(){
+  const tex=canvasTexture((ctx,w,h)=>{
+    ctx.font="900 120px 'Noto Serif TC',serif"; ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(220,240,255,.5)';
+    ctx.fillText('長　江　⟶',w/2,h/2);
+  },1024,200);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(120,23),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+  m.rotation.x=-Math.PI/2; m.position.set(105,0.4,riverC(105)); m.rotation.z=-0.06; scene.add(m);
+})();
+
+/* ---------- particles ---------- */
+class PSys{
+  constructor(max,opt={}){
+    this.max=max;
+    this.pos=new Float32Array(max*3); this.col=new Float32Array(max*3);
+    this.vel=new Float32Array(max*3); this.life=new Float32Array(max); this.tl=new Float32Array(max);
+    this.kind=new Uint8Array(max);
+    for(let i=0;i<max;i++)this.pos[i*3+1]=-9999;
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(this.pos,3));
+    g.setAttribute('color',new THREE.BufferAttribute(this.col,3));
+    this.points=new THREE.Points(g,new THREE.PointsMaterial({size:opt.size||3,vertexColors:true,transparent:true,
+      opacity:opt.opacity??1,depthWrite:false,blending:opt.additive?THREE.AdditiveBlending:THREE.NormalBlending}));
+    this.points.frustumCulled=false; scene.add(this.points); this.cur=0;
+  }
+  clear(){ for(let i=0;i<this.max;i++){this.life[i]=0;this.pos[i*3+1]=-9999;} this.points.geometry.attributes.position.needsUpdate=true; }
+  spawn(x,y,z,vx,vy,vz,life,kind){
+    const i=this.cur; this.cur=(this.cur+1)%this.max;
+    this.pos[i*3]=x;this.pos[i*3+1]=y;this.pos[i*3+2]=z;
+    this.vel[i*3]=vx;this.vel[i*3+1]=vy;this.vel[i*3+2]=vz;
+    this.life[i]=life;this.tl[i]=life;this.kind[i]=kind||0;
+  }
+  update(dt){
+    const p=this.pos,v=this.vel,c=this.col;
+    for(let i=0;i<this.max;i++){
+      if(this.life[i]<=0)continue;
+      this.life[i]-=dt;
+      if(this.life[i]<=0){p[i*3+1]=-9999;continue;}
+      p[i*3]+=v[i*3]*dt; p[i*3+1]+=v[i*3+1]*dt; p[i*3+2]+=v[i*3+2]*dt;
+      const f=this.life[i]/this.tl[i];
+      if(this.kind[i]===0){ // fire
+        v[i*3+1]+=dt*7;
+        c[i*3]=1; c[i*3+1]=0.12+0.78*f; c[i*3+2]=0.05+0.3*f*f;
+      }else if(this.kind[i]===1){ // smoke
+        v[i*3+1]+=dt*1.2; v[i*3]+=windVec.x*dt*5; v[i*3+2]+=windVec.z*dt*5;
+        const g2=0.16+0.22*f; c[i*3]=g2;c[i*3+1]=g2;c[i*3+2]=g2;
+      }else{ // spark
+        v[i*3+1]-=dt*2;
+        c[i*3]=1;c[i*3+1]=0.6*f+0.2;c[i*3+2]=0.1;
+      }
+    }
+    this.points.geometry.attributes.position.needsUpdate=true;
+    this.points.geometry.attributes.color.needsUpdate=true;
+  }
+}
+const fireP=new PSys(2600,{size:3.4,additive:true});
+const smokeP=new PSys(1600,{size:8,opacity:0.34});
+const windVec=new THREE.Vector3(0,0,0); // 東南風 => 吹向西北 (-x,-z)
+let windOn=false;
+
+/* wind streaks */
+const WINDN=150;
+let windLines;
+(function(){
+  const pos=new Float32Array(WINDN*6);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  windLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xcfe8ff,transparent:true,opacity:0.32}));
+  windLines.frustumCulled=false; windLines.visible=false; scene.add(windLines);
+  windLines.userData.heads=[];
+  for(let i=0;i<WINDN;i++)windLines.userData.heads.push(new THREE.Vector3(rand(-220,220),rand(3,42),rand(-150,150)));
+})();
+function updateWind(dt){
+  windLines.visible=windOn;
+  if(!windOn)return;
+  const dir=new THREE.Vector3(-0.72,0,-0.7).normalize(), sp=46, len=7;
+  const p=windLines.geometry.attributes.position.array;
+  windLines.userData.heads.forEach((h,i)=>{
+    h.addScaledVector(dir,sp*dt);
+    if(h.x<-230||h.z<-160){h.set(rand(60,240),rand(3,42),rand(-80,170));}
+    p[i*6]=h.x;p[i*6+1]=h.y;p[i*6+2]=h.z;
+    p[i*6+3]=h.x+dir.x*len;p[i*6+4]=h.y;p[i*6+5]=h.z+dir.z*len;
+  });
+  windLines.geometry.attributes.position.needsUpdate=true;
+}
+
+/* rain */
+const RAINN=900; let rain;
+(function(){
+  const pos=new Float32Array(RAINN*3);
+  for(let i=0;i<RAINN;i++){pos[i*3]=rand(-250,250);pos[i*3+1]=rand(0,130);pos[i*3+2]=rand(-170,170);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  rain=new THREE.Points(g,new THREE.PointsMaterial({color:0x9fb8cc,size:1.4,transparent:true,opacity:0.55}));
+  rain.visible=false; rain.frustumCulled=false; scene.add(rain);
+})();
+function updateRain(dt){
+  if(!rain.visible)return;
+  const p=rain.geometry.attributes.position.array;
+  for(let i=0;i<RAINN;i++){
+    p[i*3+1]-=85*dt; p[i*3]-=18*dt;
+    if(p[i*3+1]<0){p[i*3+1]=rand(90,130);p[i*3]=rand(-250,250);p[i*3+2]=rand(-170,170);}
+  }
+  rain.geometry.attributes.position.needsUpdate=true;
+}
+
+/* ---------- arrow volleys ---------- */
+const volleys=[];
+const arrowGeo=new THREE.ConeGeometry(0.22,2.4,5);
+function volley(src,dst,count,opt={}){
+  const mat=new THREE.MeshBasicMaterial({color:opt.fire?0xff8833:0x30281e});
+  const im=new THREE.InstancedMesh(arrowGeo,mat,count); im.frustumCulled=false; scene.add(im);
+  const arr=[];
+  for(let i=0;i<count;i++){
+    arr.push({
+      s:new THREE.Vector3(src[0]+rand(-opt.ss||-9,opt.ss||9),src[1]||3,src[2]+rand(-(opt.ss||9),opt.ss||9)),
+      e:new THREE.Vector3(dst[0]+rand(-(opt.ds||10),opt.ds||10),dst[1]||2,dst[2]+rand(-(opt.ds||10),opt.ds||10)),
+      d:rand(0,0.7)
+    });
+  }
+  volleys.push({im,arr,t:0,dur:opt.dur||1.7,fire:opt.fire,mat});
+}
+const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_up=new THREE.Vector3(0,1,0),
+      _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_s1=new THREE.Vector3(1,1,1),_s0=new THREE.Vector3(0,0,0);
+function updateVolleys(dt){
+  for(let vi=volleys.length-1;vi>=0;vi--){
+    const V=volleys[vi]; V.t+=dt;
+    let done=true;
+    V.arr.forEach((a,i)=>{
+      const u=clamp((V.t-a.d)/V.dur,0,1);
+      if(u<1)done=false;
+      if(u<=0||u>=1){ _m4.compose(_v1.set(0,-9999,0),_q.identity(),_s0); V.im.setMatrixAt(i,_m4); return; }
+      const dist=a.s.distanceTo(a.e), h=dist*0.16;
+      _v1.lerpVectors(a.s,a.e,u); _v1.y+=h*4*u*(1-u);
+      const u2=Math.min(u+0.03,1);
+      _v2.lerpVectors(a.s,a.e,u2); _v2.y+=h*4*u2*(1-u2);
+      _v3.subVectors(_v2,_v1).normalize();
+      _q.setFromUnitVectors(_up,_v3);
+      _m4.compose(_v1,_q,_s1); V.im.setMatrixAt(i,_m4);
+      if(V.fire&&Math.random()<dt*9) fireP.spawn(_v1.x,_v1.y,_v1.z,rand(-1,1),rand(0,1),rand(-1,1),0.5,0);
+    });
+    V.im.instanceMatrix.needsUpdate=true;
+    if(done&&V.t>V.dur+1){ scene.remove(V.im); V.mat.dispose(); volleys.splice(vi,1); }
+  }
+}
+
+/* ---------- movement arrows ---------- */
+let moveArrows=[];
+function clearMoveArrows(){ moveArrows.forEach(a=>scene.remove(a)); moveArrows=[]; }
+function addMoveArrow(from,to,colorHex){
+  const f=new THREE.Vector3(from[0],0,from[1]), t=new THREE.Vector3(to[0],0,to[1]);
+  const dir=_v1.subVectors(t,f); const len=dir.length(); if(len<8)return; dir.normalize();
+  const g=new THREE.Group();
+  const mat=new THREE.MeshBasicMaterial({color:colorHex,transparent:true,opacity:0.6,depthWrite:false});
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,len-9,6),mat);
+  shaft.rotation.z=-Math.PI/2; shaft.position.x=(len-9)/2; g.add(shaft);
+  const head=new THREE.Mesh(new THREE.ConeGeometry(3.2,8,8),mat);
+  head.rotation.z=-Math.PI/2; head.position.x=len-4.5; g.add(head);
+  g.position.set(f.x,9+Math.max(terrainH(f.x,f.z),0)*0.4,f.z);
+  g.rotation.y=-Math.atan2(dir.z,dir.x);
+  g.userData.mat=mat; g.userData.ph=Math.random()*6;
+  scene.add(g); moveArrows.push(g);
+}
+function updateMoveArrows(t){
+  moveArrows.forEach(a=>{ a.userData.mat.opacity=0.35+0.3*(0.5+0.5*Math.sin(t*3+a.userData.ph)); });
+}
+
+/* ---------- forces ---------- */
+const caoFleet=new Fleet(28,'cao');
+const wuFleet=new Fleet(13,'wu');
+const fireShips=new Fleet(6,'wu',{scale:0.72,hull:0x7a3a20});
+fireShips.ships.forEach(s=>{
+  const straw=new THREE.Mesh(new THREE.BoxGeometry(5,1.4,2.2),new THREE.MeshLambertMaterial({color:0xc99a3f}));
+  straw.position.set(0.5,1.9,0); s.add(straw);
+  s.userData.speed=2.6;
+});
+const strawBoats=new Fleet(3,'shu',{scale:0.7});
+strawBoats.ships.forEach(s=>{
+  const straw=new THREE.Mesh(new THREE.BoxGeometry(6,2.4,2.6),new THREE.MeshLambertMaterial({color:0xd8c27a}));
+  straw.position.set(0,2.3,0); s.add(straw); s.userData.speed=2.0;
+});
+const messenger=new Fleet(1,'wu',{scale:0.66});
+messenger.ships.forEach(s=>s.userData.speed=2.2);
+
+caoFleet.ships.forEach(s=>s.userData.info={n:'曹軍艦船',f:'cao',d:'荊州降軍水師為主力，北兵不習水戰。'});
+wuFleet.ships.forEach(s=>s.userData.info={n:'江東樓船',f:'wu',d:'周瑜麾下精銳水軍，舟楫嫻熟。'});
+fireShips.ships.forEach(s=>s.userData.info={n:'黃蓋火船',f:'wu',d:'蒙衝鬥艦載薪草膏油，外裹帷幕，上插牙旗。'});
+strawBoats.ships.forEach(s=>s.userData.info={n:'草船',f:'shu',d:'船舷束草人，霧中受箭。【演義】'});
+messenger.ships.forEach(s=>s.userData.info={n:'詐降使船',f:'wu',d:'黃蓋遣人送詐降書於曹操。'});
+
+const caoArmy=makeArmy('cao','曹','曹操軍 本隊','曹操 ‧ 曹仁 ‧ 張遼 ‧ 許褚',{rows:5,cols:7,info:{n:'曹操軍本隊',f:'cao',d:'統帥：曹操。號稱八十萬，實約二十餘萬，新得荊州水軍。'}});
+const wuArmy=makeArmy('wu','孫','江東軍 南岸大營','周瑜 ‧ 程普 ‧ 魯肅 ‧ 黃蓋',{rows:4,cols:6,info:{n:'江東軍大營',f:'wu',d:'大都督周瑜、程普率精兵三萬，屯赤壁南岸。'}});
+const shuArmy=makeArmy('shu','劉','劉備軍','劉備 ‧ 諸葛亮 ‧ 張飛 ‧ 趙雲',{rows:3,cols:6,info:{n:'劉備軍',f:'shu',d:'劉備合江夏劉琦部約兩萬人，與東吳結盟抗曹。'}});
+const guanYu=makeArmy('shu','關','關羽伏兵','關羽（華容道）',{rows:2,cols:5,info:{n:'關羽伏兵',f:'shu',d:'《演義》：關羽奉軍令狀伏於華容道，感舊恩義釋曹操。'}});
+scene.add(caoArmy,wuArmy,shuArmy,guanYu);
+[caoArmy,wuArmy,shuArmy,guanYu].forEach(a=>{a.userData.target.set(0,0,0);});
+
+function placeArmy(a,x,z,instant){
+  const y=Math.max(terrainH(x,z),0);
+  a.userData.target.set(x,y,z);
+  if(instant)a.position.copy(a.userData.target);
+}
+function hideFleetAt(fl,x,z){ fl.setFormation(x,z,3,8,7,0,true); fl.ships.forEach(s=>s.visible=false); }
+
+/* chains between cao ships */
+let chainLines=null;
+(function(){
+  const pairs=[];
+  const cols=7;
+  for(let i=0;i<caoFleet.ships.length;i++){
+    if(i%cols<cols-1)pairs.push([i,i+1]);
+    if(i+cols<caoFleet.ships.length)pairs.push([i,i+cols]);
+  }
+  const pos=new Float32Array(pairs.length*6);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  chainLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x9a8d72,transparent:true,opacity:0.9}));
+  chainLines.frustumCulled=false; chainLines.visible=false; scene.add(chainLines);
+  chainLines.userData.pairs=pairs;
+})();
+function updateChains(){
+  if(!chainLines.visible)return;
+  const p=chainLines.geometry.attributes.position.array;
+  chainLines.userData.pairs.forEach((pr,i)=>{
+    const a=caoFleet.ships[pr[0]].position,b=caoFleet.ships[pr[1]].position;
+    p[i*6]=a.x;p[i*6+1]=a.y+1.7;p[i*6+2]=a.z;
+    p[i*6+3]=b.x;p[i*6+4]=b.y+1.7;p[i*6+5]=b.z;
+  });
+  chainLines.geometry.attributes.position.needsUpdate=true;
+}
+
+/* cao fleet state machine */
+let caoState='sail', tempTimers=[];
+function later(sec,fn){ tempTimers.push({t:sec,fn}); }
+function setCaoState(st,animated){
+  caoState=st;
+  chainLines.visible=(st==='chained'||st==='burning');
+  if(st==='sail'||st==='anchor'||st==='chained'){
+    caoFleet.ships.forEach(s=>{
+      s.visible=true; s.userData.burning=false; s.userData.sink=false;
+      s.userData.baseY=0; s.userData.target.y=0;
+      s.rotation.z=0; s.userData.sail.material.color.setHex(s.userData.sailCol);
+    });
+    fireLight.intensity=0;
+  }else if(st==='burning'){
+    caoFleet.ships.forEach((s,i)=>{
+      s.visible=true; s.userData.sink=false;
+      const ignite=()=>{ s.userData.burning=true; s.userData.sail.material.color.setHex(0x1a1410); };
+      if(animated) later(rand(0,3.2),ignite); else ignite();
+    });
+  }else if(st==='wrecked'){
+    caoFleet.ships.forEach(s=>{
+      s.userData.burning=false;
+      if(s.userData.sinkRoll<0.55){ s.visible=false; }
+      else{
+        s.visible=true; s.userData.sink=true;
+        s.userData.target.y=-2.6; s.userData.baseY=-2.6;
+        s.userData.sail.material.color.setHex(0x141210);
+      }
+    });
+    fireLight.intensity=animated?fireLight.intensity:1.6;
+  }
+}
+
+/* fleet + army updater */
+function updateUnits(dt){
+  const all=[...caoFleet.ships,...wuFleet.ships,...fireShips.ships,...strawBoats.ships,...messenger.ships];
+  for(const s of all){
+    if(!s.visible)continue;
+    const u=s.userData,k=1-Math.exp(-dt*u.speed);
+    s.position.lerp(u.target,k);
+    let da=u.try-s.rotation.y;
+    da=Math.atan2(Math.sin(da),Math.cos(da));
+    s.rotation.y+=da*Math.min(1,dt*2.2);
+    if(u.sink){ s.rotation.z=lerp(s.rotation.z,(u.sinkRoll>0.77?0.55:-0.45),dt*0.8); }
+    else s.rotation.z*=(1-dt*2);
+    if(u.burning){
+      u.fireAcc+=dt*26;
+      while(u.fireAcc>1){
+        u.fireAcc--;
+        const ox=rand(-4,4),oz=rand(-1.5,1.5);
+        fireP.spawn(s.position.x+ox,s.position.y+2+rand(0,3),s.position.z+oz,
+          rand(-2,2)+windVec.x*8,rand(4,9),rand(-2,2)+windVec.z*8,rand(.5,1.2),0);
+        if(Math.random()<0.4)smokeP.spawn(s.position.x+ox,s.position.y+5,s.position.z+oz,
+          rand(-1,1)+windVec.x*10,rand(3,6),rand(-1,1)+windVec.z*10,rand(1.5,3),1);
+        if(Math.random()<0.2)fireP.spawn(s.position.x+ox,s.position.y+3,s.position.z+oz,rand(-6,6),rand(6,14),rand(-6,6),rand(.4,.9),2);
+      }
+    }
+  }
+  for(const a of [caoArmy,wuArmy,shuArmy,guanYu]){
+    if(!a.visible)continue;
+    const k=1-Math.exp(-dt*a.userData.speed);
+    a.position.lerp(a.userData.target,k);
+  }
+}
+
+/* temp fire emitters (camp fires etc.) */
+let emitters=[];
+function updateEmitters(dt){
+  for(const e of emitters){
+    e.acc+=dt*e.rate;
+    while(e.acc>1){
+      e.acc--;
+      fireP.spawn(e.x+rand(-e.r,e.r),e.y+rand(0,2),e.z+rand(-e.r,e.r),rand(-1.5,1.5),rand(5,10),rand(-1.5,1.5),rand(.5,1.1),0);
+      if(Math.random()<0.5)smokeP.spawn(e.x+rand(-e.r,e.r),e.y+4,e.z+rand(-e.r,e.r),rand(-1,1),rand(3,5),rand(-1,1),rand(1.5,3),1);
+    }
+  }
+}
+
+/* ---------- weather ---------- */
+const WEATHER={
+  clear:   {sky:0x9fc3dc,fog:0.0011,sun:0.95,sunC:0xffffff,amb:0.55,water:0x2e6b8a,rain:false,label:'☀ 晴'},
+  cloud:   {sky:0x8a99a6,fog:0.0015,sun:0.6,sunC:0xdfe6ee,amb:0.5,water:0x3a5e72,rain:false,label:'☁ 陰'},
+  fog:     {sky:0xb8c2c8,fog:0.0085,sun:0.35,sunC:0xe8eef2,amb:0.62,water:0x577484,rain:false,label:'🌫 大霧鎖江'},
+  nightwind:{sky:0x0c1430,fog:0.0016,sun:0.14,sunC:0x8aa6e8,amb:0.3,water:0x12283c,rain:false,label:'🌬 夜 ‧ 東南風急'},
+  firenight:{sky:0x1c0c06,fog:0.0022,sun:0.1,sunC:0xff8855,amb:0.34,water:0x35160c,rain:false,label:'🔥 夜 ‧ 火光燭天'},
+  rainy:   {sky:0x55606b,fog:0.0028,sun:0.32,sunC:0xc8d2dc,amb:0.45,water:0x33505e,rain:true,label:'🌧 風雨 ‧ 道路泥濘'},
+  dawn:    {sky:0xd8b290,fog:0.0012,sun:0.7,sunC:0xffd9b0,amb:0.5,water:0x4a6a78,rain:false,label:'🌅 黎明'},
+};
+const wcur={sky:new THREE.Color(0x9fc3dc),fog:0.0011,sun:0.95,sunC:new THREE.Color(0xffffff),amb:0.55,water:new THREE.Color(0x2e6b8a)};
+let wtgt=WEATHER.clear;
+function setWeather(name){
+  wtgt=WEATHER[name];
+  rain.visible=wtgt.rain;
+  document.getElementById('weatherChip').textContent=wtgt.label;
+}
+function updateWeather(dt){
+  const k=Math.min(1,dt*0.8);
+  wcur.sky.lerp(new THREE.Color(wtgt.sky),k);
+  wcur.sunC.lerp(new THREE.Color(wtgt.sunC),k);
+  wcur.water.lerp(new THREE.Color(wtgt.water),k);
+  wcur.fog=lerp(wcur.fog,wtgt.fog,k);
+  wcur.sun=lerp(wcur.sun,wtgt.sun,k);
+  wcur.amb=lerp(wcur.amb,wtgt.amb,k);
+  scene.background.copy(wcur.sky); scene.fog.color.copy(wcur.sky);
+  scene.fog.density=wcur.fog;
+  sun.intensity=wcur.sun; sun.color.copy(wcur.sunC);
+  amb.intensity=wcur.amb;
+  waterMat.color.copy(wcur.water);
+}
+
+/* ============================================================
+   EVENTS — declarative timeline
+   ============================================================ */
+const EVENTS=[
+{ date:'建安十三年 ‧ 七月（208年8月）', title:'序幕 ‧ 天下大勢', tag:'hist', dur:13,
+  narr:'東漢末年，曹操掃平北方，揮師南指。荊州劉表新喪，江東孫權虎踞六郡，劉備寄寓樊城。一場決定天下命運的大戰，即將在長江之上點燃。',
+  weather:'clear', cam:{p:[0,300,330],l:[0,0,0]},
+  world:{caoArmy:[-170,-128],shu:[-142,-122],wuF:{c:[200,26],cols:4,dx:11,dz:9,h:Math.PI},caoF:{c:[-186,-8],cols:4,dx:11,dz:9,h:0},caoSt:'anchor',fire:'dock',wuArmy:null,guan:null,
+    arrows:[]},
+  str:{cao:[200000,1000,90,['北軍南下']],wu:[30000,300,80,['備戰']],shu:[20000,100,60,['客居樊城']]} },
+
+{ date:'建安十三年 ‧ 九月', title:'曹操南下 ‧ 荊州不戰而降', tag:'hist', dur:13,
+  narr:'曹操親率大軍南征。劉表病逝，其子劉琮舉荊州投降——曹操兵不血刃取得江陵，盡收荊州水軍戰船千艘，聲勢暴漲，號稱「八十萬大軍」順江東下。',
+  weather:'clear', cam:{p:[-150,130,60],l:[-170,0,-55]},
+  world:{caoArmy:[-188,-66],shu:[-142,-122],wuF:{c:[200,26],cols:4,dx:11,dz:9,h:Math.PI},caoF:{c:[-178,-12],cols:5,dx:11,dz:9,h:0},caoSt:'anchor',fire:'dock',wuArmy:null,guan:null,
+    arrows:[[[-170,-128],[-188,-72],'cao']]},
+  str:{cao:[220000,2000,96,['得荊州水軍','號稱八十萬']],wu:[30000,300,78,['震動']],shu:[20000,100,55,['危在旦夕']]} },
+
+{ date:'建安十三年 ‧ 九月', title:'長坂坡 ‧ 劉備敗走', tag:'hist', dur:14,
+  narr:'曹操親率五千虎豹騎，一日一夜急馳三百里，於當陽長坂追上攜民渡江的劉備。劉軍大潰——趙雲單騎救阿斗、張飛據橋斷後喝退追兵（演義渲染），劉備僅以數十騎走脫，奔夏口依劉琦。',
+  weather:'cloud', cam:{p:[-105,75,-30],l:[-148,3,-100]},
+  world:{caoArmy:[-160,-92],shu:[-148,-104],wuF:{c:[200,26],cols:4,dx:11,dz:9,h:Math.PI},caoF:{c:[-178,-12],cols:5,dx:11,dz:9,h:0},caoSt:'anchor',fire:'dock',wuArmy:null,guan:null,
+    arrows:[[[-188,-70],[-152,-98],'cao'],[[-148,-104],[-60,-120],'shu']]},
+  fx:[{at:2.5,fn:()=>volley([-162,4,-92],[-140,2,-104],40,{ss:6,ds:6})},
+      {at:5,fn:()=>volley([-158,4,-94],[-138,2,-102],40,{ss:6,ds:6})},
+      {at:7.5,fn:()=>{placeArmy(shuArmy,-95,-128);} },
+      {at:10,fn:()=>{placeArmy(shuArmy,-20,-135);} }],
+  str:{cao:[220000,2000,98,['虎豹騎追擊']],wu:[30000,300,78,[]],shu:[12000,100,35,['長坂大敗','攜民渡江']]} },
+
+{ date:'建安十三年 ‧ 十月', title:'孫劉聯盟 ‧ 諸葛亮舌戰江東', tag:'hist', dur:14,
+  narr:'魯肅奔喪為名探虛實，諸葛亮隨之過江，至柴桑面見孫權，陳說利害。周瑜自鄱陽歸，力主決戰：「操自送死，何迎之有！」孫權拔刀斫案——孫劉聯盟，於焉成形。',
+  weather:'clear', cam:{p:[195,95,150],l:[180,0,10]},
+  world:{caoArmy:[-188,-66],shu:[166,-50],wuF:{c:[200,26],cols:4,dx:11,dz:9,h:Math.PI},caoF:{c:[-178,-12],cols:5,dx:11,dz:9,h:0},caoSt:'anchor',fire:'dock',wuArmy:null,guan:null,
+    arrows:[[[-20,-135],[160,-56],'shu'],[[170,-44],[212,52],'shu']]},
+  str:{cao:[220000,2000,95,['順江東下']],wu:[30000,300,88,['主戰','聯盟成立']],shu:[20000,100,72,['合劉琦軍','聯盟成立']]} },
+
+{ date:'建安十三年 ‧ 十月末', title:'聯軍溯江西上', tag:'hist', dur:13,
+  narr:'孫權拜周瑜、程普為左右督，各領萬餘人，與劉備合力逆江而上。三萬江東水軍，樓船蔽江，自柴桑經樊口溯流直趨赤壁，迎擊二十餘萬曹軍。',
+  weather:'clear', cam:{p:[90,105,150],l:[40,0,12]},
+  world:{caoArmy:[-188,-66],shu:[150,46],wuF:{c:[30,24],cols:4,dx:12,dz:9,h:Math.PI},caoF:{c:[-120,-14],cols:5,dx:11,dz:9,h:0},caoSt:'sail',fire:'dock',wuArmy:null,guan:null,
+    arrows:[[[200,30],[45,22],'wu'],[[160,-48],[152,42],'shu'],[[-178,-12],[-110,-14],'cao']]},
+  str:{cao:[220000,2000,92,['疫病初起']],wu:[30000,300,90,['溯江西上']],shu:[20000,100,75,['進駐樊口']]} },
+
+{ date:'建安十三年 ‧ 十一月', title:'赤壁初戰 ‧ 曹軍退守烏林', tag:'hist', dur:15,
+  narr:'兩軍遇於赤壁。曹軍北兵不習水戰，又逢疾疫大作，初一交戰即告失利，退泊長江北岸烏林；周瑜聯軍進駐南岸赤壁，隔江對峙。',
+  weather:'cloud', cam:{p:[-22,70,115],l:[-32,0,-5]},
+  world:{caoArmy:[-52,-64],shu:[120,52],wuF:{c:[-10,22],cols:4,dx:12,dz:9,h:Math.PI},caoF:{c:[-48,-22],cols:7,dx:11,dz:9,h:0},caoSt:'anchor',fire:'dock',wuArmy:[-4,58],guan:null,
+    arrows:[[[-30,8],[-48,-18],'cao']]},
+  fx:[{at:2,fn:()=>volley([-12,3,18],[-40,2,-16],70,{ss:14,ds:12})},
+      {at:4,fn:()=>volley([-44,3,-18],[-14,2,16],70,{ss:14,ds:12})},
+      {at:6.5,fn:()=>volley([-10,3,20],[-44,2,-20],70,{ss:14,ds:12})}],
+  str:{cao:[200000,2000,68,['疫病蔓延','初戰失利']],wu:[30000,300,93,['初戰告捷']],shu:[20000,100,80,['屯陸口策應']]} },
+
+{ date:'建安十三年 ‧ 十一月', title:'連環計 ‧ 鐵索連舟', tag:'fic', strategy:['連環計','龐統獻計 ‧ 鐵鎖連舟，如履平地'], dur:14,
+  narr:'《演義》：龐統佯投曹操，獻「連環計」——以鐵索將戰船首尾相連，鋪上木板，北軍車馬皆可行其上，再無風浪顛簸之苦。曹操大喜，殊不知已種下焚身之禍。（史載曹軍確曾「首尾相接」泊船）',
+  weather:'cloud', cam:{p:[-18,32,18],l:[-50,2,-24]},
+  world:{caoArmy:[-52,-64],shu:[120,52],wuF:{c:[-10,22],cols:4,dx:12,dz:9,h:Math.PI},caoF:{c:[-48,-22],cols:7,dx:10,dz:8,h:0},caoSt:'chained',fire:'dock',wuArmy:[-4,58],guan:null,
+    arrows:[]},
+  str:{cao:[200000,2000,76,['鐵索連舟','船陣如城']],wu:[30000,300,93,[]],shu:[20000,100,80,[]]} },
+
+{ date:'建安十三年 ‧ 十一月（演義）', title:'草船借箭 ‧ 大霧鎖江', tag:'fic', strategy:['草船借箭','大霧漫天 ‧ 諸葛孔明十萬支箭談笑取之'], dur:16,
+  narr:'《演義》：周瑜限諸葛亮十日造箭十萬，孔明笑曰只需三日。第三日四更，大霧鎖江——二十艘草船擂鼓逼近曹寨，曹操疑有埋伏，下令萬弩齊發。霧散船回，十萬支箭已插滿草人。',
+  weather:'fog', cam:{p:[-2,42,62],l:[-34,3,-12]},
+  world:{caoArmy:[-52,-64],shu:[120,52],wuF:{c:[-10,22],cols:4,dx:12,dz:9,h:Math.PI},caoF:{c:[-48,-22],cols:7,dx:10,dz:8,h:0},caoSt:'chained',fire:'dock',wuArmy:[-4,58],guan:null,
+    straw:true, arrows:[]},
+  fx:[{at:1,fn:()=>{strawBoats.ships.forEach(s=>s.visible=true);strawBoats.setFormation(2,28,3,9,7,Math.PI,true);
+        strawBoats.setFormation(-30,-6,3,9,7,Math.PI,false);}},
+      {at:5,fn:()=>volley([-46,4,-20],[-30,2,-6],120,{ss:16,ds:7,dur:1.4})},
+      {at:7.5,fn:()=>volley([-46,4,-20],[-30,2,-6],120,{ss:16,ds:7,dur:1.4})},
+      {at:10,fn:()=>volley([-46,4,-20],[-30,2,-6],120,{ss:16,ds:7,dur:1.4})},
+      {at:12,fn:()=>{strawBoats.setFormation(4,30,3,9,7,0,false);}}],
+  str:{cao:[200000,2000,74,['浪費十萬箭']],wu:[30000,300,95,['得箭十萬']],shu:[20000,100,84,['孔明神算']]} },
+
+{ date:'建安十三年 ‧ 十一月', title:'苦肉計 ‧ 黃蓋詐降', tag:'fic', strategy:['苦肉計','周瑜打黃蓋 ‧ 一個願打一個願挨'], dur:14,
+  narr:'老將黃蓋獻策：「寇眾我寡，難與持久。操軍方連船艦，可燒而走也。」遂遣人送詐降書於曹操。《演義》更添「苦肉計」——周瑜杖責黃蓋，以使曹操深信不疑。曹操果然中計，約定受降之期。',
+  weather:'cloud', cam:{p:[-62,38,28],l:[-44,4,-20]},
+  world:{caoArmy:[-52,-64],shu:[120,52],wuF:{c:[-10,22],cols:4,dx:12,dz:9,h:Math.PI},caoF:{c:[-48,-22],cols:7,dx:10,dz:8,h:0},caoSt:'chained',fire:'dock',wuArmy:[-4,58],guan:null,
+    arrows:[[[0,30],[-38,-14],'wu']]},
+  fx:[{at:1.5,fn:()=>{messenger.ships.forEach(s=>s.visible=true);messenger.setFormation(2,30,1,8,8,Math.PI*0.8,true);
+        messenger.setFormation(-32,-12,1,8,8,Math.PI*0.8,false);}},
+      {at:8,fn:()=>messenger.setFormation(4,32,1,8,8,-0.4,false)},
+      {at:12.5,fn:()=>messenger.ships.forEach(s=>s.visible=false)}],
+  str:{cao:[200000,2000,80,['中詐降計']],wu:[30000,300,96,['火攻定策']],shu:[20000,100,84,[]]} },
+
+{ date:'建安十三年 ‧ 十一月 ‧ 冬夜', title:'萬事俱備 ‧ 只欠東風', tag:'fic', strategy:['借東風','七星壇上臥龍祭風 ‧ 三日三夜東南大風'], dur:14,
+  narr:'隆冬時節，西北風緊——火攻之計眼看落空，周瑜急火攻心。《演義》：諸葛亮築七星壇祭風，三日三夜借得東南大風。是夜，江面風聲驟轉，旌旗盡向西北——天時已至！',
+  weather:'nightwind', cam:{p:[70,140,170],l:[-15,0,0]},
+  world:{caoArmy:[-52,-64],shu:[120,52],wuF:{c:[-10,22],cols:4,dx:12,dz:9,h:Math.PI},caoF:{c:[-48,-22],cols:7,dx:10,dz:8,h:0},caoSt:'chained',fire:'load',wuArmy:[-4,58],guan:null,
+    wind:true, arrows:[]},
+  str:{cao:[200000,2000,80,['戒備鬆懈']],wu:[30000,300,98,['東南風起','火船待發']],shu:[20000,100,86,['整軍待擊']]} },
+
+{ date:'建安十三年 ‧ 十一月 ‧ 決戰之夜', title:'火燒赤壁 ‧ 烈焰焚江', tag:'hist', strategy:['火攻','黃蓋火船乘風衝陣 ‧ 烈火張天照雲海'], dur:20,
+  narr:'黃蓋以蒙衝鬥艦數十艘，載薪草、灌膏油，外裹帷幕、上建牙旗，詐稱投降直趨曹營。距曹軍二里，同時發火——「火烈風猛，往船如箭」，東南風助火勢直撲北岸：曹軍連環船陣頃刻化為火海，延及岸上營寨，人馬燒溺死者甚眾！',
+  weather:'firenight', cam:{p:[-2,46,48],l:[-48,4,-22]},
+  staged:true,
+  world:{caoArmy:[-52,-64],shu:[120,52],wuF:{c:[-14,26],cols:4,dx:12,dz:9,h:Math.PI},caoF:{c:[-48,-22],cols:7,dx:10,dz:8,h:0},caoSt:'burning',fire:'strike',wuArmy:[-4,58],guan:null,
+    wind:true, arrows:[[[5,32],[-40,-16],'wu']]},
+  fx:[{at:0.8,fn:()=>{fireShips.setFormation(-36,-14,3,11,8,Math.PI*0.78,false);}},
+      {at:3.2,fn:()=>{fireShips.ships.forEach(s=>{s.userData.burning=true;});}},
+      {at:5.5,fn:()=>{setCaoState('burning',true);}},
+      {at:6,fn:()=>{fireLight.intensity=2.2;}},
+      {at:8,fn:()=>volley([-8,4,24],[-46,3,-20],90,{ss:14,ds:14,fire:true,dur:1.9})},
+      {at:11,fn:()=>volley([-10,4,26],[-50,3,-24],90,{ss:14,ds:14,fire:true,dur:1.9})},
+      {at:12,fn:()=>{emitters.push({x:-52,y:Math.max(terrainH(-52,-64),0),z:-64,r:9,rate:18,acc:0});}},
+      {at:15,fn:()=>volley([-12,4,22],[-48,3,-18],70,{ss:14,ds:14,fire:true,dur:1.9})}],
+  str:{cao:[150000,600,25,['連環船焚毀','岸營延燒']],wu:[30000,300,100,['火攻奏效']],shu:[20000,100,90,['整軍待擊']]} },
+
+{ date:'建安十三年 ‧ 十一月 ‧ 同夜', title:'聯軍總攻 ‧ 水陸並進', tag:'hist', dur:15,
+  narr:'周瑜率輕銳繼其後，雷鼓大震，水陸並進；劉備軍自陸口夾擊。曹軍燒溺死者過半，瘟疫飢餓交加，全線崩潰。曹操自知大勢已去，引軍自華容道陸路倉皇北遁。',
+  weather:'firenight', cam:{p:[-55,110,95],l:[-65,0,-42]},
+  world:{caoArmy:[-78,-86],shu:[40,40],wuF:{c:[-40,-4],cols:4,dx:12,dz:9,h:Math.PI*0.85},caoF:{c:[-48,-22],cols:7,dx:10,dz:8,h:0},caoSt:'wrecked',fire:'gone',wuArmy:[-30,-40],guan:null,
+    arrows:[[[-14,24],[-42,-8],'wu'],[[110,50],[48,40],'shu'],[[-52,-62],[-82,-88],'cao']]},
+  fx:[{at:0,fn:()=>{emitters.push({x:-52,y:Math.max(terrainH(-52,-64),0),z:-64,r:10,rate:22,acc:0});fireLight.intensity=1.8;}},
+      {at:2.5,fn:()=>volley([-38,4,-6],[-58,3,-50],80,{ss:12,ds:12,fire:true})},
+      {at:6,fn:()=>volley([-34,4,-10],[-60,3,-55],80,{ss:12,ds:12})},
+      {at:9,fn:()=>volley([44,4,38],[-50,3,-60],60,{ss:10,ds:12})}],
+  str:{cao:[80000,200,12,['燒溺死者過半','全線潰退']],wu:[29000,290,100,['乘勝追擊']],shu:[19500,100,95,['水陸並進']]} },
+
+{ date:'建安十三年 ‧ 十一月 ‧ 戰後', title:'敗走華容道', tag:'fic', strategy:['義釋華容','關雲長感恩義釋曹孟德【演義】'], dur:15,
+  narr:'曹操引殘部走華容道——遇泥濘，道不通，天又大風，令羸兵負草填路，騎乃得過；羸兵為人馬所蹈藉，陷泥中死者甚眾。《演義》更寫關羽於此設伏，念昔日恩義，放曹操一條生路。',
+  weather:'rainy', cam:{p:[-52,55,-45],l:[-102,5,-110]},
+  world:{caoArmy:[-122,-108],shu:[40,40],wuF:{c:[-40,-4],cols:4,dx:12,dz:9,h:Math.PI*0.85},caoF:{c:[-48,-22],cols:7,dx:10,dz:8,h:0},caoSt:'wrecked',fire:'gone',wuArmy:[-30,-40],guan:[-95,-126],
+    arrows:[[[-80,-88],[-125,-112],'cao']]},
+  fx:[{at:0,fn:()=>{emitters.push({x:-52,y:Math.max(terrainH(-52,-64),0),z:-64,r:8,rate:8,acc:0});}}],
+  str:{cao:[30000,0,8,['泥濘塞途','羸兵填路']],wu:[29000,290,100,[]],shu:[19500,100,95,['關羽伏華容']]} },
+
+{ date:'建安十三年 ‧ 十二月之後', title:'尾聲 ‧ 天下三分', tag:'hist', dur:18,
+  narr:'曹操北歸，留曹仁守江陵，自此終生未能再越長江。周瑜取南郡，劉備趁勢收荊南四郡、借得荊州立足——孫劉曹三家鼎足之勢自此而成。一場大火，燒出了此後七十年的三國時代。',
+  weather:'dawn', cam:{p:[0,320,310],l:[0,0,0]},
+  world:{caoArmy:[-165,-150],shu:[-90,75],wuF:{c:[-20,18],cols:4,dx:12,dz:9,h:Math.PI},caoF:{c:[-48,-22],cols:7,dx:10,dz:8,h:0},caoSt:'wrecked',fire:'gone',wuArmy:[-10,55],guan:null,
+    arrows:[[[-122,-110],[-168,-148],'cao'],[[40,42],[-85,72],'shu']]},
+  str:{cao:[30000,0,30,['北歸','留守江陵']],wu:[30000,290,100,['據江東','取南郡']],shu:[19500,100,100,['收荊南四郡']]} },
+];
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+let cur=-1, playing=false, autoCam=true, speedIdx=0, evClock=0, started=false;
+const SPEEDS=[1,1.5,2,0.5];
+let pendingFx=[];
+let camTween=null, curLook=new THREE.Vector3(0,0,0), drift=0;
+
+function applyWorld(w,instant,staged){
+  // armies
+  placeArmy(caoArmy,w.caoArmy[0],w.caoArmy[1],instant);
+  placeArmy(shuArmy,w.shu[0],w.shu[1],instant);
+  if(w.wuArmy){wuArmy.visible=true;placeArmy(wuArmy,w.wuArmy[0],w.wuArmy[1],instant);}else wuArmy.visible=false;
+  if(w.guan){guanYu.visible=true;placeArmy(guanYu,w.guan[0],w.guan[1],instant);}else guanYu.visible=false;
+  // fleets
+  caoFleet.setFormation(w.caoF.c[0],w.caoF.c[1],w.caoF.cols,w.caoF.dx,w.caoF.dz,w.caoF.h,instant);
+  wuFleet.setFormation(w.wuF.c[0],w.wuF.c[1],w.wuF.cols,w.wuF.dx,w.wuF.dz,w.wuF.h,instant);
+  // cao state (staged events handle it via fx when animated)
+  if(instant||!staged) setCaoState(w.caoSt,!instant);
+  else if(w.caoSt!=='burning'&&w.caoSt!=='wrecked') setCaoState(w.caoSt,true);
+  // fire ships
+  if(w.fire==='dock'){ fireShips.ships.forEach(s=>{s.visible=false;s.userData.burning=false;}); fireShips.setFormation(16,38,3,8,7,0,true); }
+  else if(w.fire==='load'){ fireShips.ships.forEach(s=>{s.visible=true;s.userData.burning=false;}); fireShips.setFormation(16,38,3,8,7,Math.PI*0.8,instant); }
+  else if(w.fire==='strike'){
+    fireShips.ships.forEach(s=>{s.visible=true;});
+    if(instant){ fireShips.setFormation(-38,-15,3,11,8,Math.PI*0.78,true); fireShips.ships.forEach(s=>s.userData.burning=true); }
+    else { fireShips.ships.forEach(s=>{s.userData.burning=false;}); fireShips.setFormation(12,34,3,9,8,Math.PI*0.78,true); }
+  }
+  else if(w.fire==='gone'){ fireShips.ships.forEach(s=>{s.visible=false;s.userData.burning=false;}); }
+  // transient boats off unless event re-enables
+  strawBoats.ships.forEach(s=>s.visible=false);
+  messenger.ships.forEach(s=>s.visible=false);
+  // wind
+  windOn=!!w.wind;
+  windVec.set(windOn?-0.72:0,0,windOn?-0.7:0);
+  // arrows
+  clearMoveArrows();
+  (w.arrows||[]).forEach(a=>addMoveArrow(a[0],a[1],COL[a[2]]));
+}
+
+const fpDefs=[
+  {key:'cao',name:'曹操軍',cmd:'統帥 曹操',char:'曹'},
+  {key:'wu',name:'孫權軍',cmd:'大都督 周瑜',char:'孫'},
+  {key:'shu',name:'劉備軍',cmd:'軍師 諸葛亮',char:'劉'},
+];
+const fpState={};
+(function buildFactions(){
+  const root=document.getElementById('factions');
+  for(const f of fpDefs){
+    const el=document.createElement('div');
+    el.className='fpanel'; el.id='fp-'+f.key; el.style.borderLeftColor=COLCSS[f.key]; el.style.color=COLCSS[f.key];
+    el.innerHTML=`
+      <header><div class="fflag" style="background:${COLCSS[f.key]}">${f.char}</div>
+      <div class="fname" style="color:#fff">${f.name}</div><div class="fcmd">${f.cmd}</div></header>
+      <div class="statrow"><span class="k">兵力</span><div class="meter"><i data-m="t" style="background:${COLCSS[f.key]}"></i></div><span class="v" data-v="t">0</span></div>
+      <div class="statrow"><span class="k">船艦</span><div class="meter"><i data-m="s" style="background:${COLCSS[f.key]};opacity:.7"></i></div><span class="v" data-v="s">0</span></div>
+      <div class="statrow"><span class="k">士氣</span><div class="meter"><i data-m="m"></i></div><span class="v" data-v="m">0</span></div>
+      <div class="ftags" data-tags></div>`;
+    root.appendChild(el);
+    fpState[f.key]={el,troops:0,ships:0,morale:0,tt:0,ts:0,tm:0};
+  }
+  const note=document.createElement('div'); note.className='fnote'; note.textContent='＊兵力為史料約值（示意）';
+  root.appendChild(note);
+})();
+function setStrength(str){
+  const max={cao:[220000,2000],wu:[35000,350],shu:[25000,150]};
+  for(const k of ['cao','wu','shu']){
+    const [t,s,m,tags]=str[k], st=fpState[k];
+    st.tt=t; st.ts=s; st.tm=m;
+    st.el.querySelector('[data-m="t"]').style.width=(t/max[k][0]*100)+'%';
+    st.el.querySelector('[data-m="s"]').style.width=(s/max[k][1]*100)+'%';
+    const mb=st.el.querySelector('[data-m="m"]');
+    mb.style.width=m+'%';
+    mb.style.background=m>60?'#7ec46a':m>30?'#e8c145':'#e85a45';
+    st.el.querySelector('[data-tags]').innerHTML=(tags||[]).map(x=>`<span>${x}</span>`).join('');
+  }
+}
+function tickStrengthNumbers(dt){
+  for(const k of ['cao','wu','shu']){
+    const st=fpState[k], kk=Math.min(1,dt*2.5);
+    st.troops=lerp(st.troops,st.tt,kk); st.ships=lerp(st.ships,st.ts,kk); st.morale=lerp(st.morale,st.tm,kk);
+    st.el.querySelector('[data-v="t"]').textContent=Math.round(st.troops).toLocaleString();
+    st.el.querySelector('[data-v="s"]').textContent=Math.round(st.ships).toLocaleString();
+    st.el.querySelector('[data-v="m"]').textContent=Math.round(st.morale);
+  }
+}
+
+/* HUD: timeline + log */
+(function buildTimeline(){
+  const tl=document.getElementById('timeline'), lg=document.getElementById('evlogList');
+  EVENTS.forEach((ev,i)=>{
+    const d=document.createElement('div'); d.className='tldot';
+    d.innerHTML=`<div class="ln"></div><div class="nd"></div><div class="tt">${i+1}. ${ev.title}</div>`;
+    d.onclick=()=>gotoEvent(i,false,true);
+    tl.appendChild(d);
+    const li=document.createElement('div'); li.className='lgitem';
+    li.innerHTML=`<span class="d">${ev.date}</span>${ev.title}`;
+    li.onclick=()=>gotoEvent(i,false,true);
+    lg.appendChild(li);
+  });
+})();
+function refreshTimelineUI(){
+  document.querySelectorAll('.tldot').forEach((d,i)=>{
+    d.classList.toggle('act',i===cur); d.classList.toggle('done',i<cur);
+  });
+  document.querySelectorAll('.lgitem').forEach((d,i)=>{
+    d.classList.toggle('act',i===cur);
+    if(i===cur)d.scrollIntoView({block:'nearest'});
+  });
+}
+
+/* narration typewriter */
+let twTimer=null;
+function typeNarr(text){
+  clearInterval(twTimer);
+  const el=document.getElementById('narrText');
+  let i=0;
+  el.innerHTML='<span class="caret">&nbsp;</span>';
+  twTimer=setInterval(()=>{
+    i+=1;
+    if(i>=text.length){ el.textContent=text; clearInterval(twTimer); }
+    else el.innerHTML=text.slice(0,i)+'<span class="caret">&nbsp;</span>';
+  },26/SPEEDS[speedIdx]);
+}
+
+function showStrategy(name,sub){
+  const s=document.getElementById('strat');
+  document.getElementById('stratName').textContent=name;
+  document.getElementById('stratSub').textContent=sub;
+  s.classList.remove('show'); void s.offsetWidth; s.classList.add('show');
+}
+
+function highlightFaction(){
+  // pulse the panel of factions whose strength changed notably — simple: highlight all on event
+}
+
+function gotoEvent(i,instant,userJump){
+  cur=clamp(i,0,EVENTS.length-1);
+  const ev=EVENTS[cur];
+  evClock=0; tempTimers=[]; emitters=[];
+  fireP.clear(); smokeP.clear();
+  pendingFx=(ev.fx||[]).map(f=>({...f,done:false}));
+  // when user jumps, snap world fully
+  const snap=instant||userJump;
+  applyWorld(ev.world,snap&&instant,ev.staged&&!snap?true:false);
+  if(userJump&&!instant){ /* animate positions but resolve states fully */
+    if(ev.staged){ setCaoState(ev.world.caoSt,true);
+      if(ev.world.fire==='strike'){fireShips.ships.forEach(s=>{s.visible=true;s.userData.burning=true;});fireShips.setFormation(-38,-15,3,11,8,Math.PI*0.78,false);}
+      pendingFx=pendingFx.filter(f=>f.at>900); }
+  }
+  setWeather(ev.weather);
+  setStrength(ev.str);
+  if(ev.world.caoSt==='wrecked') fireLight.intensity=1.2; else if(ev.world.caoSt!=='burning') fireLight.intensity=0;
+  // HUD
+  document.getElementById('dateChip').textContent=ev.date;
+  document.getElementById('evTitle').textContent=ev.title;
+  document.getElementById('evIdx').textContent=String(cur+1).padStart(2,'0')+' / '+EVENTS.length;
+  const tagEl=document.getElementById('evTag');
+  tagEl.textContent=ev.tag==='fic'?'演義':'史實';
+  tagEl.className='tag '+(ev.tag==='fic'?'fic':'hist');
+  typeNarr(ev.narr);
+  refreshTimelineUI();
+  if(ev.strategy){ later(1.1,()=>showStrategy(ev.strategy[0],ev.strategy[1])); }
+  // camera
+  if(autoCam){
+    camTween={fp:camera.position.clone(),tp:new THREE.Vector3(...ev.cam.p),
+              fl:curLook.clone(),tl:new THREE.Vector3(...ev.cam.l),t:0,dur:instant?0.001:3};
+    drift=0;
+  }
+}
+
+function nextEvent(){ if(cur<EVENTS.length-1)gotoEvent(cur+1,false,false); else setPlaying(false); }
+function setPlaying(p){
+  playing=p;
+  document.getElementById('cPlay').textContent=p?'⏸ 暫停':'▶ 播放';
+  document.body.classList.toggle('cinema',p&&autoCam);
+}
+function setAutoCam(a){
+  autoCam=a;
+  const b=document.getElementById('cCam');
+  b.classList.toggle('on',a);
+  b.textContent=a?'🎥 自動運鏡':'🎮 自由視角';
+  document.body.classList.toggle('cinema',playing&&a);
+  if(a&&cur>=0){
+    const ev=EVENTS[cur];
+    camTween={fp:camera.position.clone(),tp:new THREE.Vector3(...ev.cam.p),
+              fl:curLook.clone(),tl:new THREE.Vector3(...ev.cam.l),t:0,dur:2.2};
+  }else{ syncOrbit(); }
+}
+
+/* ---------- controls (custom orbit) ---------- */
+const orbit={theta:0,phi:1.0,r:440,target:new THREE.Vector3(0,0,0)};
+function syncOrbit(){
+  orbit.target.copy(curLook);
+  const off=_v1.subVectors(camera.position,orbit.target);
+  orbit.r=off.length();
+  orbit.theta=Math.atan2(off.x,off.z);
+  orbit.phi=Math.acos(clamp(off.y/orbit.r,-1,1));
+}
+let dragging=false,dragBtn=0,px=0,py=0,downX=0,downY=0,moved=0;
+const dom=renderer.domElement;
+dom.addEventListener('contextmenu',e=>e.preventDefault());
+dom.addEventListener('pointerdown',e=>{
+  dragging=true;dragBtn=e.button;px=e.clientX;py=e.clientY;downX=e.clientX;downY=e.clientY;moved=0;
+  dom.setPointerCapture(e.pointerId);
+});
+dom.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;
+  moved+=Math.abs(dx)+Math.abs(dy);
+  if(moved>6&&autoCam){ setAutoCam(false); }
+  if(!autoCam){
+    if(dragBtn===2||e.shiftKey){
+      const k=orbit.r*0.0012;
+      const fwd=_v1.set(Math.sin(orbit.theta),0,Math.cos(orbit.theta));
+      const right=_v2.set(fwd.z,0,-fwd.x);
+      orbit.target.addScaledVector(right,dx*k).addScaledVector(fwd,dy*k);
+      orbit.target.x=clamp(orbit.target.x,-260,260);orbit.target.z=clamp(orbit.target.z,-180,180);
+    }else{
+      orbit.theta-=dx*0.005; orbit.phi=clamp(orbit.phi-dy*0.004,0.15,1.45);
+    }
+  }
+});
+dom.addEventListener('pointerup',e=>{
+  dragging=false;
+  if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)<6) pickAt(e.clientX,e.clientY);
+});
+dom.addEventListener('wheel',e=>{
+  if(autoCam)setAutoCam(false);
+  orbit.r=clamp(orbit.r*(1+e.deltaY*0.001),35,900);
+},{passive:true});
+// touch pinch
+let pinchD=0;
+dom.addEventListener('touchstart',e=>{ if(e.touches.length===2){pinchD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);} },{passive:true});
+dom.addEventListener('touchmove',e=>{
+  if(e.touches.length===2){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(autoCam)setAutoCam(false);
+    orbit.r=clamp(orbit.r*(pinchD/d),35,900); pinchD=d;
+  }
+},{passive:true});
+
+/* picking */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+const pickables=[caoArmy,wuArmy,shuArmy,guanYu,...caoFleet.ships,...wuFleet.ships,...fireShips.ships,...strawBoats.ships,...messenger.ships];
+function pickAt(x,y){
+  mouse.set((x/innerWidth)*2-1,-(y/innerHeight)*2+1);
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(pickables,true);
+  const card=document.getElementById('infocard');
+  for(const h of hits){
+    let o=h.object;
+    while(o&&!o.userData.info)o=o.parent;
+    if(o&&o.visible!==false&&o.userData.info){
+      const inf=o.userData.info;
+      const fname={cao:'曹操軍',wu:'孫權軍',shu:'劉備軍'}[inf.f];
+      let stateTxt='';
+      if(o.userData.faction&&o.userData.burning)stateTxt='<div class="row"><b style="color:#ff8855">狀態：燃燒中 🔥</b></div>';
+      else if(caoState==='chained'&&inf.f==='cao'&&!o.userData.isArmy)stateTxt='<div class="row"><b>狀態：鐵索連舟 ⛓</b></div>';
+      else if(o.userData.sink)stateTxt='<div class="row"><b style="color:#88a">狀態：焚毀沉沒</b></div>';
+      card.innerHTML=`<h4 style="color:${COLCSS[inf.f]}">${inf.n}</h4>
+        <div class="row">所屬：<b>${fname}</b></div><div class="row">${inf.d}</div>${stateTxt}`;
+      card.style.display='block';
+      card.style.left=Math.min(x+14,innerWidth-270)+'px';
+      card.style.top=Math.min(y+10,innerHeight-160)+'px';
+      clearTimeout(card._t); card._t=setTimeout(()=>card.style.display='none',5000);
+      return;
+    }
+  }
+  card.style.display='none';
+}
+
+/* buttons */
+document.getElementById('cPlay').onclick=()=>setPlaying(!playing);
+document.getElementById('cNext').onclick=()=>gotoEvent(cur+1,false,true);
+document.getElementById('cPrev').onclick=()=>gotoEvent(cur-1,false,true);
+document.getElementById('cSpeed').onclick=function(){speedIdx=(speedIdx+1)%SPEEDS.length;this.textContent='速度 '+SPEEDS[speedIdx]+'×';};
+document.getElementById('cCam').onclick=()=>setAutoCam(!autoCam);
+document.getElementById('cRestart').onclick=()=>{gotoEvent(0,false,false);setPlaying(true);if(!autoCam)setAutoCam(true);};
+document.getElementById('helpBtn').onclick=()=>{const h=document.getElementById('helpPop');h.style.display=h.style.display==='block'?'none':'block';};
+document.getElementById('btnAuto').onclick=()=>{start(true);};
+document.getElementById('btnFree').onclick=()=>{start(false);};
+function start(auto){
+  document.getElementById('titleCard').classList.add('hide');
+  started=true;
+  setAutoCam(auto);
+  gotoEvent(0,true,false);
+  setPlaying(auto);
+  if(!auto){ syncOrbit(); }
+}
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+/* ---------- main loop ---------- */
+const clock=new THREE.Clock();
+let waterT=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const rdt=Math.min(clock.getDelta(),0.05);
+  const dt=rdt*SPEEDS[speedIdx];
+  waterT+=rdt;
+
+  // water waves
+  {
+    const p=waterGeo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=waterBase[i*3],z=waterBase[i*3+2];
+      p.array[i*3+1]=Math.sin(x*0.12+waterT*1.4)*0.32+Math.cos(z*0.2+waterT*1.1)*0.26;
+    }
+    p.needsUpdate=true;
+  }
+  waveFlags(waterT);
+
+  if(started){
+    // event clock & effects
+    if(playing||pendingFx.some(f=>!f.done)||tempTimers.length){
+      evClock+=dt;
+      for(const f of pendingFx){ if(!f.done&&evClock>=f.at){f.done=true;f.fn();} }
+      for(let i=tempTimers.length-1;i>=0;i--){ tempTimers[i].t-=dt; if(tempTimers[i].t<=0){const fn=tempTimers[i].fn;tempTimers.splice(i,1);fn();} }
+    }
+    if(playing){
+      const ev=EVENTS[cur];
+      document.querySelector('#evProg i').style.width=clamp(evClock/ev.dur*100,0,100)+'%';
+      if(evClock>=ev.dur) nextEvent();
+    }
+    // camera
+    if(autoCam){
+      if(camTween){
+        camTween.t+=rdt/camTween.dur;
+        const u=smooth(clamp(camTween.t,0,1));
+        camera.position.lerpVectors(camTween.fp,camTween.tp,u);
+        curLook.lerpVectors(camTween.fl,camTween.tl,u);
+        camera.lookAt(curLook);
+        if(camTween.t>=1){camTween=null;}
+      }else{
+        drift+=rdt*0.05;
+        const ev=EVENTS[Math.max(cur,0)];
+        const base=new THREE.Vector3(...ev.cam.p), look=new THREE.Vector3(...ev.cam.l);
+        const off=_v1.subVectors(base,look);
+        const c=Math.cos(drift),s=Math.sin(drift);
+        camera.position.set(look.x+off.x*c+off.z*s,base.y,look.z-off.x*s+off.z*c);
+        curLook.copy(look); camera.lookAt(curLook);
+      }
+    }else{
+      const sp=Math.sin(orbit.phi);
+      camera.position.set(
+        orbit.target.x+orbit.r*sp*Math.sin(orbit.theta),
+        orbit.target.y+orbit.r*Math.cos(orbit.phi),
+        orbit.target.z+orbit.r*sp*Math.cos(orbit.theta));
+      curLook.copy(orbit.target);
+      camera.lookAt(curLook);
+    }
+    // compass
+    const az=Math.atan2(camera.position.x-curLook.x,camera.position.z-curLook.z)*180/Math.PI;
+    document.getElementById('needle').style.transform=`rotate(${az}deg)`;
+    // fire light flicker
+    if(fireLight.intensity>0)fireLight.intensity=Math.max(0,fireLight.intensity*(1+Math.sin(waterT*23)*0.06));
+    tickStrengthNumbers(rdt);
+  }
+
+  updateUnits(dt);
+  updateChains();
+  fireP.update(dt); smokeP.update(dt);
+  updateEmitters(dt);
+  updateWind(dt);
+  updateRain(dt);
+  updateVolleys(dt);
+  updateMoveArrows(waterT);
+  updateWeather(rdt);
+  renderer.render(scene,camera);
+}
+/* initial placement so title-card backdrop looks alive */
+applyWorld(EVENTS[0].world,true,false);
+setWeather('clear');
+setStrength(EVENTS[0].str);
+camera.lookAt(0,0,0);
+animate();
+</script>
+</body>
+</html>
